@@ -39,10 +39,9 @@ public class KeyHandler implements KeyListener {
         int code = e.getKeyCode();
 
         if (isRebinding) {
-            if (code == rebindTriggerCode) return; // Auto-Repeat der Interact-Taste ignorieren
-
-            applyRebind(rebindingActionIndex, code); // echte Umbelegung erst JETZT
-            optButtons.finishRebind(code);           // Anzeige im Menü aktualisieren
+            if (code == rebindTriggerCode) return; 
+            applyRebind(rebindingActionIndex, code); 
+            optButtons.finishRebind(code);           
             isRebinding = false;
             rebindTriggerCode = -1;
             rebindingActionIndex = -1;

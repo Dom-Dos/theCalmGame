@@ -41,7 +41,7 @@ public class GroundEnemy {
         g2.fillRect(x, y, sizeX, sizeY);
     }
 
-    // Übergabe der Plattformen-Liste aus dem GamePanel
+    
     public void update(ArrayList<Platform> platforms) {
         velocityY += gravity;
         y += velocityY;

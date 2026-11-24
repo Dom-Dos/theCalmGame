@@ -50,6 +50,11 @@ public class AgileEnemy {
 	}
 	
 	public void update() {
+		
+		if (y > GamePanel.screenHeight + 500) {
+		    health = 0;
+		    return;
+		}
 		velocityY += gravity;
 		
 		for (Platform pfs : pf) {

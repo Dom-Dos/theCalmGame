@@ -64,7 +64,9 @@ public class Message {
 			"Level 2",
 			"Level 3",
 			"Level 4",
-			"Level 5"
+			"Level 5",
+			"Level 6",
+			"Level 7"
 	};
 
     public void Center(Graphics2D g2, String text, int y, Font font, Color color, boolean drawBackground) {
@@ -90,7 +92,7 @@ public class Message {
         Center(g2, "Drücke 'R' zum Neustarten", gp.screenHeight / 2 + 30, fontSub, Color.WHITE, false);
     }
     
- // game over screen
+
     public void startScreen(Graphics2D g2, int highlightmenu) {
     	drawTitlePicture(g2);
     	Center(g2, "Press Enter to continue", gp.screenHeight / 2 -80, fontTitle, Color.CYAN, false);
@@ -118,12 +120,27 @@ public class Message {
 		int lineSpacing = 30;
 
 		for (int i = 0; i < levels.length; i++) {
+		
 			boolean isHighlighted = (highlightmenu == i + 1);
-
+			
+			
 			Font font = isHighlighted ? fontTitle : fontSub;
 			Color color = isHighlighted ? Color.YELLOW : Color.RED;
-
+			
+			boolean isLocked = ((i + 1) > gp.levelAvailable); 
+			
+			if (isLocked & !isHighlighted) {
+				font = fontSub;
+				color = Color.GRAY; 
+			}else if (isLocked & isHighlighted) {
+				font = fontTitle;
+				color = Color.GRAY; 
+			}
+					
+			
+			
 			Center(g2, levels[i], startY + (i * lineSpacing), font, color,false);
+			System.out.println("Level " + (i + 1) + " is " + (isLocked ? "locked" : "unlocked"));
 		}
 
 	}

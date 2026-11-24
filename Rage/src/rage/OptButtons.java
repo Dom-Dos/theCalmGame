@@ -49,10 +49,32 @@ public class OptButtons {
     public void finishRebind(int newKeyCode) {
         if (bindingToRebind != null) {
             bindingToRebind.setKeyCode(newKeyCode);
+
+            switch (bindingToRebind.getActionName()) {
+                case "Right":    keyH.codeRight = newKeyCode; break;
+                case "Left":     keyH.codeLeft = newKeyCode; break;
+                case "Jump":     keyH.codeUp = newKeyCode; break;
+                case "Sword":    keyH.codeSword = newKeyCode; break;
+                case "Fireball": keyH.codeShot = newKeyCode; break;
+                case "Dash":     keyH.codeDash = newKeyCode; break;
+                case "Interact": keyH.codeInteract = newKeyCode; break;
+            }
+
             bindingToRebind = null;
+            JsonSave.save(gp);
         }
     }
-
+    public void refreshBindingsFromKeyHandler() {
+        bindings = new KeyBinding[] {
+            new KeyBinding("Right", keyH.codeRight),
+            new KeyBinding("Left", keyH.codeLeft),
+            new KeyBinding("Jump", keyH.codeUp),
+            new KeyBinding("Sword", keyH.codeSword),
+            new KeyBinding("Fireball", keyH.codeShot),
+            new KeyBinding("Dash", keyH.codeDash),
+            new KeyBinding("Interact", keyH.codeInteract)
+        };
+    }
 
     public void optionScreen(Graphics2D g2, int highlightOption) {
         drawTitlePicture(g2);

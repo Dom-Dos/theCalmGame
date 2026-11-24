@@ -20,13 +20,20 @@ public class Boss1 {
 	BossState currentState;
 	int explosionTime = 120;
 	boolean isExploding = false;
+	int waitTime = 60;
+	boolean isDoingStuff = false;
+	int arenaWidth;
+	boolean laserAcive = false;
+
+	int dirX = 0;
+	int dirY = 0;
 
 	int maxHealt;
 	int healthBarWidth = 2;
 	int healthBarHeight = 10;
 	BufferedImage currentImage;
 	
-	
+
 	enum BossState {
 		Idle,
 		Attacking,
@@ -35,8 +42,8 @@ public class Boss1 {
 		Chaos,
 		Exploding
 	}
-	
-	public Boss1(int health, int sizeX, int sizeY, int speed, int x, int y) {
+
+	public Boss1(int health, int sizeX, int sizeY, int speed, int x, int y,int arenaWidth) {
 		this.health = health;
 		this.sizeX = sizeX;
 		this.sizeY = sizeY;
@@ -47,86 +54,159 @@ public class Boss1 {
 		this.resetY = y;
 		this.isAlive = true;
 		this.isTargetable = true;
-		this.currentState = BossState.Exploding;
+		this.currentState = BossState.Idle;
 		this.dangerous = false;
 		this.maxHealt = health;
+		this.arenaWidth = arenaWidth;
 	}
-	
+
 	public void draw(Graphics2D g2) {
-			g2.setColor(Color.RED);
-			g2.fillRect(x, y, sizeX, sizeY);
-			
-			int centerX = x + sizeX/2;
-			int startHealthBar = centerX - ( (maxHealt /2) * healthBarWidth);
-			for (int i = 0; i <= maxHealt- 1; i ++) {
-				if(i <= health) {
-					g2.setColor(Color.red);
-					
-				}else {
-					g2.setColor(Color.cyan);
-					
-				}
-				g2.fillRect(startHealthBar+(i*healthBarWidth), y -30, healthBarWidth, healthBarHeight);
+		g2.setColor(Color.RED);
+		g2.fillRect(x, y, sizeX, sizeY);
+
+		int centerX = x + sizeX / 2;
+		int startHealthBar = centerX - ((maxHealt / 2) * healthBarWidth);
+		for (int i = 0; i <= maxHealt - 1; i++) {
+			if (i <= health) {
+				g2.setColor(Color.red);
+			} else {
+				g2.setColor(Color.cyan);
 			}
-}
+			g2.fillRect(startHealthBar + (i * healthBarWidth), y - 30, healthBarWidth, healthBarHeight);
+		}
+	}
+
 	public Rectangle getBounds() {
 		return new Rectangle(x, y, sizeX, sizeY);
 	}
+
 	private void resetPosition() {
 		this.x = resetX;
 		this.y = resetY;
 	}
+
 	public void takeDamage(int damage) {
 		if (isTargetable) {
 			health -= damage;
 			if (health <= 0) {
 				isAlive = false;
 				currentState = BossState.Exploding;
+			}
 		}
 	}
-}
-public void update() {
+
+	public void update() {
+		if (!isDoingStuff) {
+			nextMove();
+			isDoingStuff = true;
+		}
+
 		switch (currentState) {
 		case Idle:
-			// Implement idle behavior
+			waitTime--;
+			if (waitTime <= 0) {
+				isDoingStuff = false;
+			}
+			System.out.println("State: " + currentState);
 			break;
+
 		case Attacking:
-			// Implement attacking behavior
+			waitTime--;
+			if (waitTime <= 0) {
+				isDoingStuff = false;
+			}
+			if (!laserAcive) {
+				GamePanel.boss1Lasers.add(new Boss1_Laser(x + sizeX / 2, y + sizeY / 2, 30, 30, this));
+				laserAcive = true;
+				
+			}
 			break;
+
 		case Zooming:
-			// Implement zooming behavior
+			System.out.println("State: " + currentState);
+			waitTime--;
+
+			if (waitTime > 0) {
+				x += dirX * speed;
+				y += dirY * speed;
+
+				
+				if (x < 0) {
+					x = 0;
+					dirX *= -1;
+				} else if (x > arenaWidth - sizeX) {
+					x = arenaWidth - sizeX;
+					dirX *= -1;
+				}
+
+				if (y < 0) {
+					y = 0;
+					dirY *= -1;
+				} else if (y > GamePanel.screenHeight - sizeY) {
+					y = GamePanel.screenHeight - sizeY;
+					dirY *= -1;
+				}
+			}
+
+			if (waitTime <= 0) {
+				isDoingStuff = false;
+			}
 			break;
+
 		case Charging:
-			// Implement charging behavior
+			waitTime--;
+			if (waitTime <= 0) {
+				isDoingStuff = false;
+			}
 			break;
+
 		case Chaos:
-			// Implement chaos behavior
+			waitTime--;
+			if (waitTime <= 0) {
+				isDoingStuff = false;
+			}
 			break;
+
 		case Exploding:
+			resetPosition();
 			explosionTime--;
 			System.out.println("Explosion time: " + explosionTime);
 			if (!isExploding) {
 				isExploding = true;
-				for(int i = 0; i < 5; i++) {
-					int offsetX = (int)(Math.random() * sizeX) - sizeX / 2;
-					int offsetY = (int)(Math.random() * sizeY) - sizeY / 2;
+				for (int i = 0; i < 5; i++) {
+					int offsetX = (int) (Math.random() * sizeX) - sizeX / 2;
+					int offsetY = (int) (Math.random() * sizeY) - sizeY / 2;
 					GamePanel.explosions.add(new Explosion(x + sizeX / 2 + offsetX, y + sizeY / 2 + offsetY, sizeX, sizeY, 120, 10));
 				}
 			}
-				if(explosionTime <= 0) {
-					isAlive = false;
-					GamePanel.bosses.remove(this);
-				}
-			
 			if (explosionTime <= 0) {
 				isAlive = false;
+				GamePanel.bosses.remove(this);
 			}
 			break;
+
 		default:
 			currentState = BossState.Idle;
 			break;
 		}
 	}
-	
-	
+
+	private void nextMove() {
+		laserAcive = false;
+		int choice = (int) (Math.random() * 3);
+		System.out.println("Next Move: " + choice);
+
+		if (choice == 0) {
+			waitTime = 60;
+			dirX = (Math.random() < 0.5) ? -1 : 1;
+			dirY = (Math.random() < 0.5) ? -1 : 1;
+			currentState = BossState.Zooming;
+		} else if(choice == 1){
+			waitTime = 30;
+			currentState = BossState.Idle;
+		}else if(choice == 2){
+			waitTime = 60;
+			currentState = BossState.Attacking;
+		}
+	}
 }

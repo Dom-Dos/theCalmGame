@@ -1,1 +1,12 @@
-{/n "currentLevel" :3/n "playTime" :1793277421201/n}
+{
+  "levelAvailable": 6,
+  "playTime": 1795431460882,
+  "codeUp": 87,
+  "codeDown": 83,
+  "codeLeft": 65,
+  "codeRight": 68,
+  "codeDash": 32,
+  "codeShot": 75,
+  "codeSword": 74,
+  "codeInteract": 73
+}
