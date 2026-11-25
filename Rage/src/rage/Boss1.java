@@ -24,14 +24,15 @@ public class Boss1 {
 	boolean isDoingStuff = false;
 	int arenaWidth;
 	boolean laserAcive = false;
-
+	boolean aura = false;
 	int dirX = 0;
 	int dirY = 0;
+	boolean chaosStarted = false;
 
 	int maxHealt;
 	int healthBarWidth = 2;
 	int healthBarHeight = 10;
-	BufferedImage currentImage;
+	BufferedImage bossImage;
 	
 
 	enum BossState {
@@ -58,12 +59,22 @@ public class Boss1 {
 		this.dangerous = false;
 		this.maxHealt = health;
 		this.arenaWidth = arenaWidth;
+		bossImage = ResourceLoader.loadImage("/boss.png");
+		
 	}
 
 	public void draw(Graphics2D g2) {
-		g2.setColor(Color.RED);
-		g2.fillRect(x, y, sizeX, sizeY);
-
+		if (aura) {
+			g2.setColor(new Color(255, 0, 0, 100));
+			g2.fillOval(x - 20, y - 20, sizeX + 40, sizeY + 40);
+		}
+	
+		if (bossImage != null) {
+		g2.drawImage(bossImage, x, y, sizeX, sizeY, null);
+		}else {
+			g2.setColor(Color.RED);
+			g2.fillRect(x, y, sizeX, sizeY);
+		}
 		int centerX = x + sizeX / 2;
 		int startHealthBar = centerX - ((maxHealt / 2) * healthBarWidth);
 		for (int i = 0; i <= maxHealt - 1; i++) {
@@ -96,7 +107,7 @@ public class Boss1 {
 	}
 
 	public void update() {
-		if (!isDoingStuff) {
+		if (!isDoingStuff && currentState != BossState.Exploding && currentState != BossState.Chaos && currentState != BossState.Charging) {
 			nextMove();
 			isDoingStuff = true;
 		}
@@ -155,15 +166,31 @@ public class Boss1 {
 
 		case Charging:
 			waitTime--;
+			aura = true;
 			if (waitTime <= 0) {
 				isDoingStuff = false;
+				currentState = BossState.Chaos;
+				aura = false;
+				waitTime = 180;
 			}
+			
+			
 			break;
 
 		case Chaos:
 			waitTime--;
+			System.out.println("State: " + currentState);
+			if (waitTime % 10 == 0) {
+				int ran = (int) (Math.random() * 2);
+				if (ran == 0) {
+					GamePanel.boss1Chaos.add(new Boss_chaos(this));
+				}
+			
+			}
+			
 			if (waitTime <= 0) {
 				isDoingStuff = false;
+				nextMove();
 			}
 			break;
 
@@ -193,7 +220,7 @@ public class Boss1 {
 
 	private void nextMove() {
 		laserAcive = false;
-		int choice = (int) (Math.random() * 3);
+		int choice = (int) (Math.random() * 4);
 		System.out.println("Next Move: " + choice);
 
 		if (choice == 0) {
@@ -207,6 +234,9 @@ public class Boss1 {
 		}else if(choice == 2){
 			waitTime = 60;
 			currentState = BossState.Attacking;
+		}else if(choice == 3){
+			waitTime = 60;
+			currentState = BossState.Charging;
 		}
 	}
 }

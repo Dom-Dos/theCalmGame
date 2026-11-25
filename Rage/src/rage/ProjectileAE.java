@@ -25,7 +25,7 @@ public class ProjectileAE {
 
         velX = Math.cos(angle) * speed;
         velY = Math.sin(angle) * speed;
-        System.out.println(angle+" " + Math.cos(angle)+" "+ Math.sin(angle));
+      
     }
 
     public void update() {
@@ -37,7 +37,7 @@ public class ProjectileAE {
         return new Rectangle((int) x, (int) y, size, size);
     }
     public void draw(Graphics g2) {
-    	g2.setColor(Color.BLUE);
+    	g2.setColor(Color.YELLOW);
     	g2.fillOval((int)x, (int)y, size, size);
     }
 }

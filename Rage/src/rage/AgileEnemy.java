@@ -3,6 +3,7 @@ package rage;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 
 
@@ -27,6 +28,9 @@ public class AgileEnemy {
 	int maxHealt = 10;
 	int healthBarWidth = 2;
 	int healthBarHeight = 10;
+	BufferedImage gokuLeft = ResourceLoader.loadImage("/goku_Left.png");
+	BufferedImage gokuRight = ResourceLoader.loadImage("/goku_Right.png");
+	BufferedImage gokuAttack = ResourceLoader.loadImage("/laser.png");
 
 
 	public AgileEnemy(int x,int y,int sizeX,int sizeY){
@@ -39,7 +43,7 @@ public class AgileEnemy {
 	}
 	
 	public Rectangle getBounds() {
-		return new  Rectangle(x,y,sizeX,sizeY);
+		return new  Rectangle(x+sizeX/2,y,sizeX/2,sizeY);
 	}
 	public enum State{
 		Standing,
@@ -77,7 +81,7 @@ public class AgileEnemy {
 		case Shooting:
 			timer --;
 			if(timer >= 0 && distanceToPlayer() <= 500) {
-				//System.out.println("Peng Peng");
+			
 				GamePanel.aep.add(new ProjectileAE(x+(sizeX/2),y +(sizeY/2),GamePanel.playerX,GamePanel.playerY));
 				timer = 20;
 				shootDelay --;
@@ -99,8 +103,10 @@ public class AgileEnemy {
 			if (timer > 0) {
 			if(GamePanel.playerX > x+(sizeX/2)) {
 				x += speed;
+				facingTo = 1;
 			}else if(GamePanel.playerX < x+(sizeX/2)) {
 				x -= speed;
+				facingTo = -1;
 			}else {
 				timer = 90;
 				currentState = State.Standing;
@@ -120,9 +126,9 @@ public class AgileEnemy {
 		    else if (timer > 0) {
 		        if (att == null && distanceToPlayer() < 200) {
 		            if (x < GamePanel.playerX) {
-		                att = new Rectangle(x + sizeX, y, 100, sizeY);
+		                att = new Rectangle(x + sizeX/2, y, 100, sizeY);
 		            } else {
-		                att = new Rectangle(x - 100, y, 100, sizeY);
+		                att = new Rectangle(x - 70, y, 100, sizeY);
 		            }
 		        }
 		    } 
@@ -137,7 +143,6 @@ public class AgileEnemy {
 			if(distanceToPlayer() < 100 && timer >= 0 ) {
 				if(x < GamePanel.playerX) {
 					x-= speed *3;
-					//hier noch anmationen hinzufügen
 				}else {
 					x+=speed*3;
 				}
@@ -145,24 +150,27 @@ public class AgileEnemy {
 				giveRandomAction();
 			}
 		}
-			
-			
-			
-			
-		//System.out.println(currentState);
+
 		isGrounded = false;
 		y += velocityY;
 	}
 	
 	public void draw(Graphics g2) {
-		if(gettingReady) {
-			color = Color.red;
-		}else {
-			color = Color.DARK_GRAY;
+//		if(gettingReady) {
+//			color = Color.red;
+//		}else {
+//			color = Color.DARK_GRAY;
+//		}
+		if (facingTo == 1) {
+			g2.drawImage(gokuRight, x, y, sizeX, sizeY, null);
+		} else if (facingTo == -1) {
+			g2.drawImage(gokuLeft, x, y, sizeX, sizeY, null);
+		} else {
+			g2.setColor(color);
+			g2.fillOval(x, y, sizeX, sizeY);
 		}
-		
-		g2.setColor(color);
-		g2.fillRect(x, y, sizeX, sizeY);
+		//g2.setColor(color);
+		//g2.fillRect(x, y, sizeX, sizeY);
 	
 		int centerX = x + sizeX/2;
 		int startHealthBar = centerX - ( (maxHealt /2) * healthBarWidth);
@@ -178,9 +186,13 @@ public class AgileEnemy {
 		}
 		
 		if (att != null) {
+			if (gokuAttack != null) {
+				g2.drawImage(gokuAttack, att.x, att.y, att.width, att.height, null);
+			}else {
 	        g2.setColor(Color.YELLOW); 
 	        g2.fillRect(att.x, att.y, att.width, att.height);
 			}
+		}
 	}
 	public double distanceToPlayer() {
 		double playerCenterX = GamePanel.playerX + GamePanel.playerSize/2;

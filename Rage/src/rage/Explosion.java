@@ -2,6 +2,7 @@ package rage;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 
 public class Explosion {
 	int startX;
@@ -11,6 +12,9 @@ public class Explosion {
 	int y;
 	int timer;
 	int damage;
+	Sound hitSound = new Sound();
+	boolean soundPlayed;
+
 	
 	public Explosion(int startX, int startY, int sizeX, int sizeY, int timer, int damage) {
 		this.startX = startX;
@@ -20,8 +24,14 @@ public class Explosion {
 		this.y = startY - sizeY/2;
 		this.timer = timer;
 		this.damage = damage;
+		soundPlayed = false;
 	}
 	public void update() {
+		if (!soundPlayed) {
+			playHit("/bomb_drop.wav");
+			soundPlayed = true;
+		}
+		
 		timer--;
 		if (timer % 10 == 0) {
 			size *= 1.1;
@@ -45,6 +55,11 @@ public class Explosion {
 			}
 		g2.fillOval(x, y, size, size);
 	}
-	
-	
+	public void playHit(String soundPath) {
+		hitSound.setFile(soundPath);
+		hitSound.play();
+	}
+	public Rectangle getBounds() {
+		return new Rectangle(x, y, size, size);
+	}
 }

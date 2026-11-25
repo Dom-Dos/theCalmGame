@@ -3,9 +3,10 @@ package rage;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
 
 public class Platform {
-
+	BufferedImage platformImage = ResourceLoader.loadImage("/PF_Texture.png");
     public int x, y, width, height,speed;
     public int velocityX,velocityY;
 
@@ -22,7 +23,9 @@ public class Platform {
     }
 
     public void draw(Graphics2D g2) {
-        g2.setColor(Color.GRAY);
-        g2.fillRect(x, y, width, height);
+        int parts = width / 16;
+        for (int i = 0; i < parts; i++) {
+			g2.drawImage(platformImage, x + i * 16, y, 16, height, null);
+		}
     }
 }

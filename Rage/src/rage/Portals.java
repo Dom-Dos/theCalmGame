@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
 
 public class Portals {
 	int x;
@@ -12,6 +13,8 @@ public class Portals {
 	int sizeY;
 	Portals nextPortal;
 	int radians = 0;
+	BufferedImage portalImageRed;
+	BufferedImage portalImageBlue;
 	
 	
 	public Portals(int x, int y, Portals nextPortal) {
@@ -20,6 +23,8 @@ public class Portals {
 		this.nextPortal = nextPortal;
 		this.sizeX = 40;
 		this.sizeY = 65;
+		portalImageRed = ResourceLoader.loadImage("/port_red.png");
+		portalImageBlue = ResourceLoader.loadImage("/port_blue.png");
 	}
 	
 	public void draw(Graphics2D g) {
@@ -27,12 +32,21 @@ public class Portals {
 		int cx = x + sizeX / 2;
 		int cy = y + sizeY / 2;
 		g.rotate(Math.toRadians(radians*-1),cx,cy);
-		g.setColor(Color.MAGENTA);		
-		g.fillOval(x, y, sizeX, sizeY);
+		g.setColor(Color.MAGENTA);
+		if (portalImageRed != null) {
+			g.drawImage(portalImageRed, x, y, sizeX, sizeY, null);
+		} else {
+			g.fillOval(x, y, sizeX, sizeY);
+		}
+		
 		g.setTransform(oldTransform);
 		g.rotate(Math.toRadians(radians),cx,cy);
 		g.setColor(Color.CYAN);		
-		g.fillOval(x, y, sizeX, sizeY);
+		if (portalImageBlue != null) {
+			g.drawImage(portalImageBlue, x, y, sizeX, sizeY, null);
+		} else {
+			g.fillOval(x, y, sizeX, sizeY);
+		}
 		g.setTransform(oldTransform);
 	}
 	

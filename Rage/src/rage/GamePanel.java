@@ -74,8 +74,6 @@ public class GamePanel extends JPanel implements Runnable {
 
 	private Image cutsceneGif;
 	private BufferedImage playerImg;
-	private BufferedImage playerImgRight;
-	private BufferedImage playerImgLeft;
 	private BufferedImage platformImg;
 	private BufferedImage backgroundImg;
 	private BufferedImage directionImg;
@@ -164,7 +162,10 @@ public class GamePanel extends JPanel implements Runnable {
 	static ArrayList<Portals> portals = new ArrayList<>();
 	boolean arenaSpawned = false;
 	boolean waitForJumpScare = true;
-
+	static ArrayList<Boss_chaos> boss1Chaos = new ArrayList<>();
+	static ArrayList<Final> finals = new ArrayList<>();
+	boolean finalProgress = false;
+	boolean endStartet = false;
 	public GamePanel() {
 		this.setPreferredSize(new Dimension(screenWidth, screenHeight));
 		this.setBackground(Color.BLACK);
@@ -176,8 +177,6 @@ public class GamePanel extends JPanel implements Runnable {
 		this.gameState = startState;
 
 		playerImg = ResourceLoader.loadImage("/south.png");
-		playerImgRight = ResourceLoader.loadImage("/east.png");
-		playerImgLeft = ResourceLoader.loadImage("/west.png");
 		platformImg = ResourceLoader.loadImage("/PF_Texture.png");
 		backgroundImg = ResourceLoader.loadImage("/BGP1.jpg");
 		playerDashImg = ResourceLoader.loadImage("/dash.png");
@@ -191,18 +190,7 @@ public class GamePanel extends JPanel implements Runnable {
 	}
 
 	public void loadLevel(int level) {
-		platforms.clear();
-		gEnemy.clear();
-		spikes.clear();
-		grabHook.clear();
-		bullets.clear();
-		playerBullets.clear();
-		playerSword.clear();
-		lava.clear();
-		lavaSparks.clear();
-		aEnemys.clear();
-		aep.clear();
-		portals.clear();
+		resetGame();
 
 		yCameraLocked = false;
 		arenaSpawned = false;
@@ -246,7 +234,7 @@ public class GamePanel extends JPanel implements Runnable {
 			portal8.nextPortal = portal9;
 			portals.add(portal8);
 		
-			
+			//Final.start(currentHealth);
 
 			
 
@@ -357,9 +345,9 @@ public class GamePanel extends JPanel implements Runnable {
 			platforms.add(new Platform(300, 380, 150, 20, 0));
 			platforms.add(new Platform(750, 380, 150, 20, 0));
 
-			aEnemys.add(new AgileEnemy(200, 300, 30, 60));
-			aEnemys.add(new AgileEnemy(580, 300, 30, 60));
-			aEnemys.add(new AgileEnemy(950, 300, 30, 60));
+			aEnemys.add(new AgileEnemy(200, 300, 60, 60));
+			aEnemys.add(new AgileEnemy(580, 300, 60, 60));
+			aEnemys.add(new AgileEnemy(950, 300, 60, 60));
 
 		} else if (level == 5) {
 
@@ -384,7 +372,7 @@ public class GamePanel extends JPanel implements Runnable {
 		} else if (level == 6) {
 
 			platforms.add(new Platform(0, 500, 600, 30, 180));
-			gEnemy.add(new GroundEnemy(0, 280, 5));
+			gEnemy.add(new GroundEnemy(0, 500, 5));
 			platforms.add(new Platform(200, 380, 160, 20, 0));
 			platforms.add(new Platform(400, 280, 160, 20, 0));
 			spikes.add(new SpikeTraps(400, 280, 80, 1));
@@ -399,7 +387,7 @@ public class GamePanel extends JPanel implements Runnable {
 
 			platforms.add(new BlockingWall(1650, 200, 30, 200, 3, false));
 			platforms.add(new Platform(1750, 220, 180, 20, 3));
-			gEnemy.add(new GroundEnemy(1750, 280, 6));
+			gEnemy.add(new GroundEnemy(1750, 220, 6));
 
 			bullets.add(new Ball(1900, -100, 16, 2));
 
@@ -433,7 +421,7 @@ public class GamePanel extends JPanel implements Runnable {
 			platforms.add(new SmashingP(4600, 0, 120, 180, 4, 300, 15 / 4));
 			platforms.add(new BlockingWall(4750, 350, 30, 180, 3, true));
 			platforms.add(new Platform(4850, 450, 350, 30, 0));
-			gEnemy.add(new GroundEnemy(4900, 400, 6));
+			gEnemy.add(new GroundEnemy(4900, 450, 6));
 
 			platforms.add(new AvoidingPlatform(5300, 380, 120, 20, 3));
 			platforms.add(new MovingPlatform(5500, 250, 140, 20, 400, 2));
@@ -475,13 +463,22 @@ public class GamePanel extends JPanel implements Runnable {
 		} else if (level == 7) {
 
 			platforms.add(new Platform(0, 500, 1200, 50, 0));
+			
+			
 			platforms.add(new Platform(0, 100, 40, 400, 0));
+			platforms.add(new Platform(0, 50, 40, 400, 0));
 			platforms.add(new Platform(1160, 100, 40, 400, 0));
 			platforms.add(new Platform(0, 0, 1200, 40, 0));
-
+			Portals portal1 = new Portals(300, 110, null);
+			Portals portal2 = new Portals(750, 330, portal1);
+			portal1.nextPortal = portal2;
+			portals.add(portal1);
+			portals.add(portal2);	
 			platforms.add(new Platform(300, 380, 150, 20, 0));
+			platforms.add(new Platform(300, 150, 150, 20, 0));
 			platforms.add(new Platform(750, 380, 150, 20, 0));
-			bosses.add(new Boss1(100, 90, 45, 10, 1160 / 2, 380, 1160));
+			platforms.add(new Platform(750, 150, 150, 20, 0));
+			bosses.add(new Boss1(50, 90, 45, 10, 1160 / 2, 380, 1160));
 		}
 	}
 
@@ -499,7 +496,7 @@ public class GamePanel extends JPanel implements Runnable {
 		music.loop();
 	}
 
-	public void stopMusic() {
+	public  void stopMusic() {
 		music.stop();
 	}
 
@@ -617,7 +614,7 @@ public class GamePanel extends JPanel implements Runnable {
 
 		} else if (currentLevel == 2) {
 			if (!arenaSpawned && playerX >= 6950) {
-				aEnemys.add(new AgileEnemy(7500, 300, 30, 60));
+				aEnemys.add(new AgileEnemy(7500, 300, 60, 60));
 				arenaSpawned = true;
 				msg.showFloatingMessage("OOPS!");
 			}
@@ -634,8 +631,8 @@ public class GamePanel extends JPanel implements Runnable {
 
 		} else if (currentLevel == 3) {
 			if (!arenaSpawned && playerX >= 6950) {
-				aEnemys.add(new AgileEnemy(7550, 300, 30, 60));
-				aEnemys.add(new AgileEnemy(8150, 300, 30, 60));
+				aEnemys.add(new AgileEnemy(7550, 300, 60, 60));
+				aEnemys.add(new AgileEnemy(8150, 300, 60, 60));
 				arenaSpawned = true;
 				msg.showFloatingMessage("Arena!");
 			}
@@ -681,12 +678,19 @@ public class GamePanel extends JPanel implements Runnable {
 			msg.showFloatingMessage("Stage 7");
 
 		} else if (currentLevel == 7 && bosses.size() == 0) {
-			if (waitForJumpScare) {
+			msg.showFloatingMessage("GG!");
+			if(!endStartet) {
+				//currentHealth = 0;
+				Final.start(currentHealth);
+				endStartet = true;
+			}
+			
+			if (waitForJumpScare && finals.size() == 0) {
 				delayMenuButtons = 30;
 				waitForJumpScare = false;
 			}
-			msg.showFloatingMessage("GG!");
-			if (delayMenuButtons <= 0) {
+			
+			if (delayMenuButtons <= 0 && finals.size() == 0) {
 				fearGif = true;
 				jumpScare = true;
 				stopMusic();
@@ -817,9 +821,13 @@ public class GamePanel extends JPanel implements Runnable {
 				b.update();
 			}
 
-			for (int i = explosions.size() - 1; i >= 0; i--) {
+			for (int i = explosions.size() - 1; i >= 0; i--) { 
 				Explosion ex = explosions.get(i);
 				ex.update();
+				if(ex.getBounds().intersects(getPlayerBounds())) {
+					playerTookDamage();
+					currentHealth -= ex.damage;
+				}
 			}
 
 			if (shootCooldown > 0) {
@@ -914,6 +922,17 @@ public class GamePanel extends JPanel implements Runnable {
 					}
 				}
 			}
+			
+			for (int i = 0; i < finals.size(); i++) {
+				Final f = finals.get(i);
+				f.update();
+				if (f.getBounds().intersects(getPlayerBounds())) {
+					finals.remove(i);
+					explosions.add(new Explosion(playerX +playerSize/2, playerY-playerSize/2, 250, 250, 30, 1));
+					finalProgress = true;
+					}
+				}
+			
 
 			for (Portals p : portals) {
 				p.update();
@@ -941,6 +960,15 @@ public class GamePanel extends JPanel implements Runnable {
 				pj.update();
 				if (pj.getBounds().intersects(getPlayerBounds())) {
 					playerTookDamage();
+				}
+			}
+			
+			for (int i = boss1Chaos.size() - 1; i >= 0; i--) {
+				Boss_chaos bc = boss1Chaos.get(i);
+				bc.update();
+				if (bc.getBounds().intersects(getPlayerBounds())) {
+					playerTookDamage();
+					currentHealth -= 2;
 				}
 			}
 
@@ -1045,10 +1073,6 @@ public class GamePanel extends JPanel implements Runnable {
 				fallen_multiplier++;
 				playerTookDamage();
 
-				if (currentHealth <= 0) {
-					playHit("/gameOver.wav");
-					gameState = gameOverState;
-				}
 			}
 
 			if (keyH.upPressed && isGrounded) {
@@ -1073,9 +1097,7 @@ public class GamePanel extends JPanel implements Runnable {
 						bullet.size = 0;
 						msg.showFloatingMessage("No Hands");
 					}
-					if (currentHealth <= 0) {
-						gameState = gameOverState;
-					}
+}
 				}
 			}
 
@@ -1218,12 +1240,12 @@ public class GamePanel extends JPanel implements Runnable {
 				}
 			}
 
-			if (currentHealth <= 0) {
+			if (currentHealth <= 0 && !endStartet) {
 				playHit("/gameOver.wav");
 				gameState = gameOverState;
 			}
 		}
-	}
+	
 
 
 	public void respawnOnNextPlatformLeft() {
@@ -1256,7 +1278,7 @@ public class GamePanel extends JPanel implements Runnable {
 		fallen_multiplier = 1;
 		currentHealth = maxHealth;
 		playTimeMs = 0;
-		// reset all entities
+	
 		platforms.clear();
 		spikes.clear();
 		gEnemy.clear();
@@ -1267,6 +1289,10 @@ public class GamePanel extends JPanel implements Runnable {
 		aep.clear();
 		bosses.clear();
 		portals.clear();
+		boss1Lasers.clear();
+		explosions.clear();
+		boss1Chaos.clear();
+		bosses.clear();
 
 		for (Ball bullet : bullets) {
 			bullet.reset();
@@ -1323,7 +1349,8 @@ public class GamePanel extends JPanel implements Runnable {
 					|| p instanceof VPlatform || p instanceof SmashingP) {
 				p.draw(g2);
 			} else if (platformImg != null) {
-				g2.drawImage(platformImg, p.x, p.y, p.width, p.height, null);
+				//g2.drawImage(platformImg, p.x, p.y, p.width, p.height, null);
+				p.draw(g2);
 			} else {
 				p.draw(g2);
 			}
@@ -1373,6 +1400,9 @@ public class GamePanel extends JPanel implements Runnable {
 		for (ProjectileAE pj : aep) {
 			pj.draw(g2);
 		}
+		for (Boss_chaos bc : boss1Chaos) {
+			bc.draw(g2);
+		}
 		for (Sword sw : playerSword) {
 			sw.draw1(g2);
 		}
@@ -1381,6 +1411,8 @@ public class GamePanel extends JPanel implements Runnable {
 			l.draw(g2);
 		for (LavaFireball f : lavaSparks)
 			f.draw(g2);
+		for (Final f : finals)
+			f.draw(g2);
 		if (yCameraLocked) {
 			g2.translate(cameraX, cameraY);
 		} else {
@@ -1388,8 +1420,10 @@ public class GamePanel extends JPanel implements Runnable {
 		}
 
 		drawPlayTime(g2);
+		if(!endStartet) {
+			HealthBar.display(currentHealth, g2);
+		}
 
-		HealthBar.display(currentHealth, g2);
 		if (gameState == gameOverState) {
 			msg.drawGameOverScreen(g2);
 		}

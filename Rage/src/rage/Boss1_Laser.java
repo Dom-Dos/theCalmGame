@@ -5,6 +5,7 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
 
 import rage.Boss1.BossState;
 
@@ -18,6 +19,7 @@ public class Boss1_Laser {
 	int dirY;
 	Boss1 boss;
 	int radians = 0;
+	BufferedImage laserImage;
 	
 	
 	public Boss1_Laser(int x, int y, int sizeX, int sizeY,Boss1 boss) {
@@ -26,13 +28,15 @@ public class Boss1_Laser {
 		this.sizeX = sizeX;
 		this.sizeY = sizeY;
 		this.boss = boss;
+		laserImage = ResourceLoader.loadImage("/laser_up.png");
 	}
 	
 	public void draw(Graphics2D g) {
 		AffineTransform oldTransform = g.getTransform();
 		g.setColor(Color.BLUE);
 		g.rotate(Math.toRadians(radians), boss.x + boss.sizeX / 2, boss.y + boss.sizeY / 2);
-		g.fillRect(boss.x + boss.sizeX / 2, boss.y + boss.sizeY / 2, sizeX, sizeY);
+		//g.fillRect(boss.x + boss.sizeX / 2, boss.y + boss.sizeY / 2, sizeX, sizeY);
+		g.drawImage(laserImage, boss.x + boss.sizeX / 2, boss.y + boss.sizeY / 2, sizeX, sizeY, null);
 		g.setTransform(oldTransform);
 	}
 	
